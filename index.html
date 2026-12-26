@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>无字母盲打键盘</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#0b1026;color:#fff}
+body{background:radial-gradient(900px 600px at 80% -10%,#3b2d8f55,transparent),radial-gradient(700px 500px at 0% 110%,#0e749055,transparent),linear-gradient(180deg,#0b1026,#111936 55%,#0a0f24)}
+#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:14px 14px calc(12px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:900;letter-spacing:.5px}.logo span{color:#facc15}
+.badge{font-size:12px;background:#ffffff18;border:1px solid #ffffff2a;padding:5px 10px;border-radius:999px;color:#cbd5e1}
+.modes{display:flex;gap:8px;margin:14px 0 10px;background:#ffffff10;padding:5px;border-radius:16px}
+.modes button{flex:1;border:0;border-radius:12px;padding:10px;background:transparent;color:#94a3b8;font-size:16px;font-weight:800}
+.modes button.on{background:linear-gradient(135deg,#facc15,#fb923c);color:#231a00;box-shadow:0 6px 18px #f59e0b44}
+.card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#ffffff14,#ffffff08);border:1px solid #ffffff22;border-radius:28px;padding:18px;box-shadow:0 24px 60px #0008,inset 0 1px 0 #ffffff2a;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,#38bdf81c,transparent,#a78bfa1c,transparent);animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card>*{position:relative}
+.progress{color:#94a3b8;font-size:13px;letter-spacing:2px}
+.word{font-size:64px;font-weight:900;margin:10px 0 2px;text-shadow:0 8px 30px #000}
+.hint{color:#cbd5e1;font-size:15px}
+.slots{display:flex;gap:7px;margin:22px 0 6px;flex-wrap:wrap;justify-content:center;min-height:52px}
+.slot{width:42px;height:52px;border-radius:12px;background:#0f172acc;border:2px dashed #475569;display:grid;place-items:center;font-size:24px;font-weight:900;color:#64748b;transition:.15s}
+.slot.cur{border-color:#facc15;color:#facc15;transform:translateY(-3px);box-shadow:0 8px 20px #facc1533}
+.slot.g{background:#14532d;border:2px solid #22c55e;color:#bbf7d0}.slot.y{background:#713f12;border:2px solid #eab308;color:#fef08a}.slot.r{background:#7f1d1d;border:2px solid #ef4444;color:#fecaca}
+.feedback{min-height:28px;font-size:17px;font-weight:800}
+.legend{display:flex;gap:14px;color:#94a3b8;font-size:12px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+#kb{margin-top:12px;background:#0f172acc;border:1px solid #ffffff1f;border-radius:24px;padding:12px 8px;box-shadow:0 20px 50px #0009}
+.row{display:flex;justify-content:center;gap:5px;margin:5px 0}
+.key{flex:1;max-width:44px;height:56px;border:0;border-radius:11px;background:linear-gradient(180deg,#334155,#1e293b);box-shadow:0 4px 0 #020617,inset 0 1px 0 #ffffff33;color:transparent;position:relative;transition:transform .06s}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #020617}
+.key:after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#64748b;transform:translate(-50%,-50%)}
+.key.flash-g{background:linear-gradient(180deg,#22c55e,#15803d)}.key.flash-y{background:linear-gradient(180deg,#eab308,#a16207)}.key.flash-r{background:linear-gradient(180deg,#ef4444,#991b1b)}
+.key.wide{max-width:64px;flex:1.5}
+#kb.nine{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:14px}
+#kb.nine .key{max-width:none;height:74px;border-radius:16px}
+.overlay{position:fixed;inset:0;background:#050816d9;backdrop-filter:blur(8px);display:none;place-items:center;padding:20px;z-index:5}
+.overlay.show{display:grid}
+.panel{width:min(420px,100%);background:linear-gradient(180deg,#1e293b,#0f172a);border:1px solid #ffffff2a;border-radius:30px;padding:28px;text-align:center;box-shadow:0 30px 80px #000}
+.score{font-size:76px;font-weight:900;color:#facc15;line-height:1}
+.title{font-size:30px;font-weight:900;margin:8px}
+.stats{display:flex;justify-content:space-around;margin:18px 0;color:#cbd5e1}.stats b{display:block;font-size:24px;color:#fff}
+.cta{width:100%;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:900;background:linear-gradient(135deg,#facc15,#fb923c);color:#231a00}
+.ghost{width:100%;margin-top:10px;border:1px solid #ffffff33;border-radius:16px;padding:13px;background:transparent;color:#e2e8f0;font-weight:800}
+.share{white-space:pre-line;color:#94a3b8;font-size:13px;margin-top:14px;line-height:1.7}
+</style></head><body><div id="app">
+<header><div class="logo">无字母<span>盲打</span>键盘</div><div class="badge" id="dateBadge">每日同题</div></header>
+<div class="modes"><button id="m26" class="on">26 键盲打</button><button id="m9">9 键盲打</button></div>
+<section class="card"><div style="position:absolute;inset:0;opacity:.07;font-size:120px;font-weight:900;line-height:1.1;letter-spacing:10px;pointer-events:none">QWERTY<br>ASDFGH<br>ZXCVBN</div><div class="progress" id="progress">第 1 / 5 词</div><div class="word" id="word">键盘</div>
+<div class="hint" id="hint">凭肌肉记忆，敲出它的拼音</div><div class="slots" id="slots"></div>
+<div class="feedback" id="feedback">键帽上没有字母，你还记得吗？</div>
+<div class="legend"><span><i class="dot" style="background:#22c55e"></i>命中</span><span><i class="dot" style="background:#eab308"></i>偏 1 键</span><span><i class="dot" style="background:#ef4444"></i>偏远了</span></div></section>
+<div id="kb"></div></div>
+<div class="overlay" id="end"><div class="panel"><div>盲打完成</div><div class="score" id="score">0%</div><div class="title" id="rank"></div>
+<div class="stats"><div><b id="sg">0</b>命中</div><div><b id="sy">0</b>偏1键</div><div><b id="sr">0</b>偏远</div></div>
+<button class="cta" id="again">再来一局（随机题）</button><button class="ghost" id="daily">重打今日同题</button>
+<div class="share" id="share"></div></div></div>
+<script>
+const WORDS=[["键盘","jianpan"],["手机","shouji"],["猫咪","maomi"],["奶茶","naicha"],["火锅","huoguo"],["月亮","yueliang"],["太阳","taiyang"],["朋友","pengyou"],["快乐","kuaile"],["梦想","mengxiang"],["星星","xingxing"],["大海","dahai"],["雪花","xuehua"],["西瓜","xigua"],["葡萄","putao"],["香蕉","xiangjiao"],["苹果","pingguo"],["草莓","caomei"],["咖啡","kafei"],["蛋糕","dangao"],["礼物","liwu"],["旅行","lvxing"],["音乐","yinyue"],["电影","dianying"],["游戏","youxi"],["钓鱼","diaoyu"],["滑雪","huaxue"],["跑步","paobu"],["游泳","youyong"],["篮球","lanqiu"],["足球","zuqiu"],["飞机","feiji"],["火车","huoche"],["汽车","qiche"],["学校","xuexiao"],["老师","laoshi"],["学生","xuesheng"],["工作","gongzuo"],["回家","huijia"],["吃饭","chifan"],["睡觉","shuijiao"],["起床","qichuang"],["微笑","weixiao"],["拥抱","yongbao"],["勇气","yongqi"],["幸运","xingyun"],["自由","ziyou"],["青春","qingchun"],["夏天","xiatian"],["冬天","dongtian"],["春天","chuntian"],["秋天","qiutian"],["彩虹","caihong"],["云朵","yunduo"],["森林","senlin"],["沙滩","shatan"],["岛屿","daoyu"],["城市","chengshi"],["乡村","xiangcun"],["夜晚","yewan"]];
+const ROWS=["qwertyuiop","asdfghjkl","zxcvbnm"];
+const POS={};ROWS.forEach((r,y)=>[...r].forEach((c,x)=>POS[c]=[x+(y===1?.5:y===2?1.5:0),y]));
+const GROUPS=["abc","def","ghi","jkl","mno","pqrs","tuv","wxyz",""];
+let mode=26,queue=[],wi=0,li=0,counts={g:0,y:0,r:0},lock=false,dailyMode=true;
+const $=id=>document.getElementById(id);
+function seedRand(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;return(h>>>0)/4294967296}}
+function pick(daily){const pool=[...WORDS];const rnd=daily?seedRand(new Date().toLocaleDateString("en-CA")):Math.random;
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,5)}
+function buildKb(){const kb=$("kb");kb.innerHTML="";kb.className=mode===9?"nine":"";
+ if(mode===26){ROWS.forEach((r,ri)=>{const row=document.createElement("div");row.className="row";
+   [...r].forEach(c=>row.appendChild(keyBtn(c)));kb.appendChild(row)})}
+ else GROUPS.forEach((g,i)=>{const b=keyBtn(g||"·");if(!g)b.disabled=true;kb.appendChild(b)})}
+function keyBtn(v){const b=document.createElement("button");b.className="key";b.dataset.v=v;b.setAttribute("aria-label","盲打键");
+ b.onclick=()=>press(v,b);return b}
+function start(daily){dailyMode=daily;queue=pick(daily);wi=0;counts={g:0,y:0,r:0};$("end").classList.remove("show");
+ $("dateBadge").textContent=daily?"每日同题 · "+new Date().toLocaleDateString("zh-CN",{month:"numeric",day:"numeric"}):"随机挑战";showWord()}
+function showWord(){li=0;lock=false;const[w,p]=queue[wi];$("word").textContent=w;
+ $("progress").textContent=`第 ${wi+1} / 5 词 · ${mode}键模式`;
+ $("hint").textContent=mode===26?"凭肌肉记忆，敲出它的拼音":"凭肌肉记忆，敲拼音所在的 9 键格子";
+ $("feedback").textContent=wi===0?"键帽上没有字母，你还记得吗？":"下一词，继续！";
+ $("slots").innerHTML=[...p].map((_,i)=>`<div class="slot${i===0?" cur":""}">?</div>`).join("")}
+function judge(v,expected){if(mode===26){if(v===expected)return"g";const[a,b]=POS[v],[c,d]=POS[expected];
+  return Math.hypot(a-c,b-d)<=1.15?"y":"r"}
+ const gi=GROUPS.indexOf(v),ge=GROUPS.findIndex(g=>g.includes(expected));
+ if(gi===ge)return"g";const dx=Math.abs(gi%3-ge%3),dy=Math.abs((gi/3|0)-(ge/3|0));return Math.max(dx,dy)<=1?"y":"r"}
+function press(v,btn){if(lock)return;const[w,p]=queue[wi],expected=p[li],res=judge(v,expected);counts[res]++;
+ btn.classList.add("flash-"+res);setTimeout(()=>btn.classList.remove("flash-"+res),260);
+ const slot=$("slots").children[li];slot.className="slot "+res;slot.textContent=expected.toUpperCase();
+ $("feedback").textContent=res==="g"?"命中！手感还在 ✓":res==="y"?`偏了 1 键，是 ${expected.toUpperCase()}`:`偏远了，是 ${expected.toUpperCase()}`;
+ $("feedback").style.color=res==="g"?"#4ade80":res==="y"?"#facc15":"#f87171";
+ if(navigator.vibrate)navigator.vibrate(res==="g"?15:45);beep(res);li++;
+ if(li<p.length)$("slots").children[li].classList.add("cur");
+ else{lock=true;setTimeout(()=>{wi++;wi<5?showWord():finish()},650)}}
+let AC;function beep(r){try{AC=AC||new(window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();
+ o.frequency.value=r==="g"?880:r==="y"?520:220;g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.15);
+ o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.16)}catch(e){}}
+function finish(){const total=counts.g+counts.y+counts.r,score=Math.round((counts.g+counts.y*.5)/total*100);
+ const rank=score>=95?"盲打宗师 🏆":score>=85?"肌肉记忆大师":score>=70?"键盘老司机":score>=50?"手指有自己的想法":"字母都去哪了？";
+ $("score").textContent=score+"%";$("rank").textContent=rank;$("sg").textContent=counts.g;$("sy").textContent=counts.y;$("sr").textContent=counts.r;
+ $("share").textContent=`无字母盲打 ${mode}键 · ${dailyMode?"今日同题":"随机挑战"}\n命中 ${counts.g} · 偏1键 ${counts.y} · 偏远 ${counts.r}\n截图发给朋友，看看谁的手指更记得键盘`;
+ $("end").classList.add("show")}
+$("m26").onclick=()=>{mode=26;$("m26").classList.add("on");$("m9").classList.remove("on");buildKb();start(dailyMode)};
+$("m9").onclick=()=>{mode=9;$("m9").classList.add("on");$("m26").classList.remove("on");buildKb();start(dailyMode)};
+$("again").onclick=()=>start(false);$("daily").onclick=()=>start(true);
+buildKb();start(true);
+if(new URLSearchParams(location.search).has("demo")){const seq=[0,1,2,0,1];let i=0;
+ const t=setInterval(()=>{if(wi>=5){clearInterval(t);return}const p=queue[wi][1],exp=p[li];
+  let v=exp;if(seq[i++%5]===1)v=mode===26?(exp==="q"?"w":"q"):GROUPS.find(g=>g&&!g.includes(exp));
+  if(seq[(i-1)%5]===2)v=mode===26?(exp==="p"?"z":"p"):GROUPS[7];
+  const btn=[...document.querySelectorAll(".key")].find(b=>mode===26?b.dataset.v===v:b.dataset.v===v)||document.querySelector(".key");
+  press(v,btn)},180)}
+</script></body></html>
